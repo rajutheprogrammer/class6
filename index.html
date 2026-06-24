@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Safety Quiz Challenge Pro</title>
+
+<style>
+*{
+box-sizing:border-box;
+}
+
+body{
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#0f172a,#2563eb);
+margin:0;
+padding:15px;
+color:white;
+}
+
+.quiz-box{
+max-width:850px;
+margin:auto;
+background:white;
+color:black;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 20px rgba(0,0,0,.3);
+}
+
+h1{
+text-align:center;
+color:#2563eb;
+}
+
+#progress{
+height:20px;
+background:#ddd;
+border-radius:10px;
+overflow:hidden;
+margin-bottom:15px;
+}
+
+#bar{
+height:100%;
+width:0%;
+background:linear-gradient(to right,#22c55e,#16a34a);
+transition:.4s;
+}
+
+.level{
+background:#e0f2fe;
+padding:10px;
+border-radius:10px;
+margin-bottom:10px;
+font-weight:bold;
+text-align:center;
+}
+
+#timerBox{
+font-size:18px;
+font-weight:bold;
+text-align:center;
+margin-bottom:10px;
+color: #d32f2f;
+}
+
+.option{
+display:block;
+padding:12px;
+margin:10px 0;
+background:#f3f4f6;
+border-radius:10px;
+cursor:pointer;
+transition:.3s;
+border:2px solid transparent;
+text-align:left;
+font-size:16px;
+}
+
+.option:hover:not(:disabled){
+background:#dbeafe;
+}
+
+.option:focus{
+outline:none;
+border:2px solid #2563eb;
+}
+
+.option:disabled{
+cursor:not-allowed;
+opacity:0.8;
+}
+
+.option.selected{
+background:#93c5fd;
+border:2px solid #1d4ed8;
+}
+
+.option.correct{
+background:#86efac !important;
+border:2px solid #16a34a !important;
+}
+
+.option.wrong{
+background:#fca5a5 !important;
+border:2px solid #dc2626 !important;
+}
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:10px;
+background:#2563eb;
+color:white;
+font-size:16px;
+cursor:pointer;
+font-weight:bold;
+transition:.3s;
+}
+
+button:hover{
+background:#1d4ed8;
+}
+
+button:disabled{
+background:#9ca3af;
+cursor:not-allowed;
+}
+
+#nextBtn{
+display:block;
+margin:auto;
+margin-top:15px;
+}
+
+.badge{
+display:inline-block;
+background:#fef08a;
+padding:6px 12px;
+border-radius:20px;
+margin:5px;
+font-size:14px;
+color:black;
+font-weight:bold;
+}
+
+#badges{
+text-align:center;
+margin:10px;
+min-height:40px;
+}
+
+#result{
+text-align:center;
+font-size:22px;
+font-weight:bold;
+}
+
+#certificate{
+border:3px solid #2563eb;
+padding:20px;
+border-radius:15px;
+margin-top:15px;
+background:#eff6ff;
+color:black;
+}
+
+#certificate h2{
+color:#2563eb;
+}
+
+.input-group{
+margin:15px 0;
+}
+
+.input-group label{
+display:block;
+margin-bottom:5px;
+font-weight:bold;
+color:black;
+}
+
+.input-group input{
+width:100%;
+padding:10px;
+border:2px solid #2563eb;
+border-radius:8px;
+font-size:16px;
+max-width:300px;
+box-sizing:border-box;
+}
+
+.stats{
+display:flex;
+justify-content:space-around;
+margin:10px 0;
+flex-wrap:wrap;
+}
+
+.stat-item{
+background:#f0f9ff;
+padding:10px;
+border-radius:8px;
+text-align:center;
+min-width:120px;
+color:black;
+}
+
+.stat-value{
+font-size:24px;
+font-weight:bold;
+color:#2563eb;
+}
+
+.stat-label{
+font-size:12px;
+color:#666;
+}
+
+.progress-text{
+text-align:center;
+margin-bottom:10px;
+font-weight:bold;
+color:#2563eb;
+}
+
+@media(max-width:600px){
+h1{
+font-size:24px;
+}
+.stats{
+flex-direction:column;
+}
+.stat-item{
+margin:5px 0;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-box">
+
+<h1>🛡 Cyber Safety Quiz Challenge Pro</h1>
+
+<div id="level" class="level">🟢 Beginner Level</div>
+
+<div class="progress-text" id="progressText">Question 1 of 20</div>
+
+<div id="timerBox" role="status" aria-live="polite" aria-atomic="true">
+⏱ Time Left: <span id="timer">20</span>s
+</div>
+
+<div id="badges"></div>
+
+<div id="progress">
+<div id="bar"></div>
+</div>
+
+<h3 id="question" role="heading" aria-level="2"></h3>
+
+<div id="options" role="group" aria-label="Answer options"></div>
+
+<button id="nextBtn" onclick="nextQuestion()" aria-label="Next question">Next Question</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+const quiz = [
+
+{
+q:"Cyber crime is committed using?",
+o:["Books","Computers and Internet","Television","Radio"],
+a:1
+},
+{
+q:"Cyberbullying means?",
+o:["Helping online","Harassing online","Shopping online","Learning online"],
+a:1
+},
+{
+q:"Which should never be shared online?",
+o:["Password","Homework","Drawing","Song"],
+a:0
+},
+{
+q:"Spamming means?",
+o:["Sending unwanted bulk messages","Painting","Gaming","Printing"],
+a:0
+},
+{
+q:"Which email should be avoided?",
+o:["Known teacher email","Doubtful email","School email","Parent email"],
+a:1
+},
+{
+q:"Hacking means?",
+o:["Unauthorized access","Typing","Printing","Scanning"],
+a:0
+},
+{
+q:"Strong passwords should be?",
+o:["Simple","Shared","Regularly changed","Written publicly"],
+a:2
+},
+{
+q:"Malware is?",
+o:["Helpful software","Dangerous software","Printer","Website"],
+a:1
+},
+{
+q:"Virus can?",
+o:["Spread and damage files","Cook food","Drive car","Print notes"],
+a:0
+},
+{
+q:"OTP should be shared with?",
+o:["Anyone","Nobody","Friends","Unknown caller"],
+a:1
+},
+{
+q:"HTTPS websites are?",
+o:["Safer","Unsafe","Games","Emails"],
+a:0
+},
+{
+q:"Identity theft means?",
+o:["Using another person's identity","Playing games","Shopping","Drawing"],
+a:0
+},
+{
+q:"Antivirus removes?",
+o:["Malware","Teachers","Books","Folders"],
+a:0
+},
+{
+q:"Public Wi-Fi should be avoided for banking?",
+o:["True","False"],
+a:0
+},
+{
+q:"Fingerprint is?",
+o:["Biometric authentication","Virus"],
+a:0
+},
+{
+q:"Face recognition is?",
+o:["Biometric security","Spam"],
+a:0
+},
+{
+q:"Unknown attachments should?",
+o:["Be avoided","Be opened"],
+a:0
+},
+{
+q:"Cyber safety protects?",
+o:["Accounts and data","Nothing"],
+a:0
+},
+{
+q:"Should you report cyberbullying?",
+o:["Yes","No"],
+a:0
+},
+{
+q:"Best cyber habit?",
+o:["Use strong passwords","Share passwords"],
+a:0
+}
+];
+
+let current = 0;
+let score = 0;
+let selected = null;
+let timer;
+let timeLeft = 20;
+let answered = false;
+let shuffledQuiz = [];
+
+// Shuffle function
+function shuffle(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Initialize shuffled quiz
+function initializeQuiz() {
+  shuffledQuiz = quiz.map(q => ({
+    ...q,
+    o: shuffle(q.o),
+    originalA: q.a,
+    a: shuffle(q.o).indexOf(quiz[quiz.indexOf(q)].o[q.a])
+  }));
+}
+
+function updateLevel(){
+  const level = document.getElementById("level");
+  if(current < 7){
+    level.innerHTML="🟢 Beginner Level";
+  }
+  else if(current < 14){
+    level.innerHTML="🟡 Defender Level";
+  }
+  else{
+    level.innerHTML="🔴 Cyber Hero Level";
+  }
+}
+
+function updateBadges(){
+  let html="";
+  if(score>=5){
+    html += '<span class="badge">🥉 Beginner Hero</span>';
+  }
+  if(score>=10){
+    html += '<span class="badge">🥈 Cyber Defender</span>';
+  }
+  if(score>=15){
+    html += '<span class="badge">🥇 Cyber Champion</span>';
+  }
+  document.getElementById("badges").innerHTML=html;
+}
+
+function updateProgressText(){
+  document.getElementById("progressText").innerText = 
+    `Question ${current+1} of ${shuffledQuiz.length}`;
+}
+
+function startTimer(){
+  clearInterval(timer);
+  timeLeft = 20;
+  document.getElementById("timer").innerText=timeLeft;
+  answered = false;
+
+  timer = setInterval(()=>{
+    timeLeft--;
+    document.getElementById("timer").innerText=timeLeft;
+
+    if(timeLeft<=0){
+      clearInterval(timer);
+      handleTimeout();
+    }
+  },1000);
+}
+
+function handleTimeout(){
+  answered = true;
+  clearInterval(timer);
+  
+  const correctAnswer = shuffledQuiz[current].a;
+  const allOptions = document.querySelectorAll(".option");
+  
+  // Show correct answer
+  allOptions[correctAnswer].classList.add("correct");
+  
+  // Disable all options
+  allOptions.forEach((opt, idx) => {
+    opt.disabled = true;
+    if(idx !== correctAnswer && selected === idx){
+      opt.classList.add("wrong");
+    }
+  });
+  
+  updateBadges();
+  
+  setTimeout(()=>{
+    current++;
+    if(current < shuffledQuiz.length){
+      loadQuestion();
+    }
+    else{
+      showResult();
+    }
+  }, 1200);
+}
+
+function loadQuestion(){
+  updateLevel();
+  updateProgressText();
+
+  document.getElementById("question").innerText=
+  (current+1)+". "+shuffledQuiz[current].q;
+
+  let optionsHTML="";
+  shuffledQuiz[current].o.forEach((option,index)=>{
+    optionsHTML += `
+    <button class="option" 
+    onclick="selectOption(${index},this)"
+    aria-label="${option}"
+    data-index="${index}">
+    ${option}
+    </button>
+    `;
+  });
+
+  document.getElementById("options").innerHTML=optionsHTML;
+
+  document.getElementById("bar").style.width=
+  ((current+1)/shuffledQuiz.length)*100+"%";
+
+  selected=null;
+  answered = false;
+
+  startTimer();
+}
+
+function selectOption(index,element){
+  if(answered) return; // Prevent selection after answer
+  
+  selected=index;
+
+  document.querySelectorAll(".option")
+  .forEach(x=>{
+    x.classList.remove("selected");
+  });
+
+  element.classList.add("selected");
+}
+
+function nextQuestion(){
+  if(selected===null){
+    alert("Please select an answer.");
+    return;
+  }
+
+  if(answered) return; // Prevent double clicking
+  answered = true;
+  
+  clearInterval(timer);
+
+  const correctAnswer = shuffledQuiz[current].a;
+  const allOptions = document.querySelectorAll(".option");
+
+  if(selected===correctAnswer){
+    allOptions[selected].classList.add("correct");
+    score++;
+  }
+  else{
+    allOptions[selected].classList.add("wrong");
+    allOptions[correctAnswer].classList.add("correct");
+  }
+
+  // Disable all options
+  allOptions.forEach(opt => opt.disabled = true);
+
+  updateBadges();
+
+  setTimeout(()=>{
+    current++;
+    if(current<shuffledQuiz.length){
+      loadQuestion();
+    }
+    else{
+      showResult();
+    }
+  },1000);
+}
+
+function showResult(){
+  // Save high score
+  const highKey = "cyberQuizHighScore";
+  const lastPlayedKey = "cyberQuizLastPlayed";
+  const currentHigh = localStorage.getItem(highKey) || 0;
+  
+  if(score > parseInt(currentHigh)){
+    localStorage.setItem(highKey, score);
+  }
+  
+  localStorage.setItem(lastPlayedKey, new Date().toLocaleDateString());
+
+  document.getElementById("bar").style.width="100%";
+  document.getElementById("question").style.display="none";
+  document.getElementById("options").style.display="none";
+  document.getElementById("nextBtn").style.display="none";
+  document.getElementById("level").style.display="none";
+  document.getElementById("timerBox").style.display="none";
+  document.getElementById("progressText").style.display="none";
+  document.getElementById("badges").style.display="none";
+
+  let message =
+  score>=16
+  ? "🌟 Cyber Safety Hero!"
+  : score>=10
+  ? "👏 Great Job!"
+  : "👍 Keep Practicing!";
+
+  const highScore = localStorage.getItem(highKey) || 0;
+  const lastPlayed = localStorage.getItem(lastPlayedKey) || "Never";
+
+  document.getElementById("result").innerHTML = `
+  <div id="certificate">
+    <h2>🏆 Cyber Safety Certificate</h2>
+    
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-value">${score}</div>
+        <div class="stat-label">Score</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">${shuffledQuiz.length}</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">${Math.round((score/shuffledQuiz.length)*100)}%</div>
+        <div class="stat-label">Percentage</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">${highScore}</div>
+        <div class="stat-label">High Score</div>
+      </div>
+    </div>
+
+    <p><strong>${message}</strong></p>
+
+    <p>Date: ${new Date().toLocaleDateString()}</p>
+
+    <div class="input-group">
+      <label for="playerName">Your Name (optional):</label>
+      <input type="text" id="playerName" placeholder="Enter your name" />
+    </div>
+
+    <p style="font-size:12px; color:#666;">📊 Last Played: ${lastPlayed}</p>
+
+    <button onclick="downloadCertificate()" style="margin-right:10px;">📥 Download Certificate</button>
+    <button onclick="location.reload()">🔄 Play Again</button>
+  </div>
+  `;
+}
+
+function downloadCertificate(){
+  const name = document.getElementById("playerName").value || "Cyber Safety Champion";
+  const percentage = Math.round((score/shuffledQuiz.length)*100);
+  const date = new Date().toLocaleDateString();
+  
+  const certificateText = `
+╔════════════════════════════════════════╗
+║  🏆 CYBER SAFETY CERTIFICATE 🏆        ║
+╠════════════════════════════════════════╣
+║                                        ║
+║  This certifies that                   ║
+║  ${name.padEnd(34)}  ║
+║  has successfully completed the        ║
+║  Cyber Safety Quiz Challenge Pro       ║
+║                                        ║
+║  Score: ${score}/${shuffledQuiz.length} (${percentage}%)${' '.repeat(Math.max(0, 21-String(percentage).length))}  ║
+║  Date: ${date}${' '.repeat(Math.max(0, 26-date.length))}  ║
+║                                        ║
+║  Keep practicing cyber safety habits!  ║
+║                                        ║
+╚════════════════════════════════════════╝
+  `;
+  
+  const blob = new Blob([certificateText], { type: 'text/plain' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `cyber-safety-certificate-${Date.now()}.txt`;
+  a.click();
+  window.URL.revokeObjectURL(url);
+}
+
+// Initialize on load
+window.addEventListener('load', ()=>{
+  initializeQuiz();
+  loadQuestion();
+});
+
+</script>
+
+</body>
+</html>
